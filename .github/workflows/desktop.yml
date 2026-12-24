@@ -28,7 +28,11 @@ jobs:
           cache: npm
       # ffmpeg-static / ffprobe-static, üzerinde çalıştıkları platformun ikili dosyasını indirir
       - run: npm ci
-      - run: npm run ${{ matrix.script }} -- --publish never
+      - shell: bash
+        # Sertifika yoksa CSC_LINK boş metin olur ve electron-builder onu dosya yolu sanıp durur
+        run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          npm run ${{ matrix.script }} -- --publish never
         env:
           # macOS imzalama/notarization için bu gizli değişkenleri ekleyin (isteğe bağlı)
           CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
