@@ -87,12 +87,6 @@ export default function ComparePage() {
           );
         }
 
-        console.log("Video 1 seçildi:", {
-          name: file.name,
-          type: file.type,
-          size: file.size,
-        });
-
         setSelectedVideo1(file);
         setSelectedVideo1Name(file.name);
       } else {
@@ -124,12 +118,6 @@ export default function ComparePage() {
             file.name,
           );
         }
-
-        console.log("Video 2 seçildi:", {
-          name: file.name,
-          type: file.type,
-          size: file.size,
-        });
 
         setSelectedVideo2(file);
         setSelectedVideo2Name(file.name);
@@ -175,166 +163,6 @@ export default function ComparePage() {
       });
     }
   }, [selectedVideo1, selectedVideo2]);
-
-  // Initialize videos once - ensure src is set correctly and test codec support
-  useEffect(() => {
-    const video1El = video1Ref.current;
-    const video2El = video2Ref.current;
-
-    if (video1El && video1Url) {
-      console.log("Video 1 URL ayarlanıyor:", video1Url);
-
-      // Ensure src is set correctly
-      if (video1El.src !== video1Url) {
-        video1El.src = video1Url;
-        console.log("Video 1 src güncellendi:", video1El.src);
-      }
-
-      // Test codec support
-      const codecTests = {
-        mp4_h264: video1El.canPlayType('video/mp4; codecs="avc1.42E01E"'),
-        mp4_h265: video1El.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'),
-        webm_vp8: video1El.canPlayType('video/webm; codecs="vp8"'),
-        webm_vp9: video1El.canPlayType('video/webm; codecs="vp9"'),
-        webm_av1: video1El.canPlayType('video/webm; codecs="av01.0.05M.08"'),
-      };
-      console.log("Video 1 codec desteği:", codecTests);
-
-      // Force load
-      video1El.load();
-
-      // Video yüklendikten sonra boyutları kontrol et
-      const checkDimensions = () => {
-        if (video1El.videoWidth > 0 && video1El.videoHeight > 0) {
-          const container = container1Ref.current;
-          if (container) {
-            const containerWidth = container.clientWidth;
-            const containerHeight = container.clientHeight;
-            const videoAspect = video1El.videoWidth / video1El.videoHeight;
-            const containerAspect = containerWidth / containerHeight;
-
-            let displayWidth: number;
-            let displayHeight: number;
-
-            if (videoAspect > containerAspect) {
-              displayWidth = containerWidth;
-              displayHeight = containerWidth / videoAspect;
-            } else {
-              displayHeight = containerHeight;
-              displayWidth = containerHeight * videoAspect;
-            }
-
-            video1El.style.width = `${displayWidth}px`;
-            video1El.style.height = `${displayHeight}px`;
-            console.log("Video 1 boyutları useEffect'te ayarlandı:", {
-              videoWidth: video1El.videoWidth,
-              videoHeight: video1El.videoHeight,
-              displayWidth,
-              displayHeight,
-            });
-          }
-        } else {
-          console.warn(
-            "Video 1 boyutları hala 0, readyState:",
-            video1El.readyState,
-          );
-        }
-      };
-
-      // Birden fazla event'te kontrol et
-      video1El.addEventListener("loadedmetadata", checkDimensions);
-      video1El.addEventListener("loadeddata", checkDimensions);
-      video1El.addEventListener("canplay", checkDimensions);
-
-      // İlk kontrol
-      if (video1El.readyState >= 1) {
-        checkDimensions();
-      }
-
-      return () => {
-        video1El.removeEventListener("loadedmetadata", checkDimensions);
-        video1El.removeEventListener("loadeddata", checkDimensions);
-        video1El.removeEventListener("canplay", checkDimensions);
-      };
-    }
-
-    if (video2El && video2Url) {
-      console.log("Video 2 URL ayarlanıyor:", video2Url);
-
-      // Ensure src is set correctly
-      if (video2El.src !== video2Url) {
-        video2El.src = video2Url;
-        console.log("Video 2 src güncellendi:", video2El.src);
-      }
-
-      // Test codec support
-      const codecTests = {
-        mp4_h264: video2El.canPlayType('video/mp4; codecs="avc1.42E01E"'),
-        mp4_h265: video2El.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'),
-        webm_vp8: video2El.canPlayType('video/webm; codecs="vp8"'),
-        webm_vp9: video2El.canPlayType('video/webm; codecs="vp9"'),
-        webm_av1: video2El.canPlayType('video/webm; codecs="av01.0.05M.08"'),
-      };
-      console.log("Video 2 codec desteği:", codecTests);
-
-      // Force load
-      video2El.load();
-
-      // Video yüklendikten sonra boyutları kontrol et
-      const checkDimensions = () => {
-        if (video2El.videoWidth > 0 && video2El.videoHeight > 0) {
-          const container = container2Ref.current;
-          if (container) {
-            const containerWidth = container.clientWidth;
-            const containerHeight = container.clientHeight;
-            const videoAspect = video2El.videoWidth / video2El.videoHeight;
-            const containerAspect = containerWidth / containerHeight;
-
-            let displayWidth: number;
-            let displayHeight: number;
-
-            if (videoAspect > containerAspect) {
-              displayWidth = containerWidth;
-              displayHeight = containerWidth / videoAspect;
-            } else {
-              displayHeight = containerHeight;
-              displayWidth = containerHeight * videoAspect;
-            }
-
-            video2El.style.width = `${displayWidth}px`;
-            video2El.style.height = `${displayHeight}px`;
-            console.log("Video 2 boyutları useEffect'te ayarlandı:", {
-              videoWidth: video2El.videoWidth,
-              videoHeight: video2El.videoHeight,
-              displayWidth,
-              displayHeight,
-            });
-          }
-        } else {
-          console.warn(
-            "Video 2 boyutları hala 0, readyState:",
-            video2El.readyState,
-          );
-        }
-      };
-
-      // Birden fazla event'te kontrol et
-      video2El.addEventListener("loadedmetadata", checkDimensions);
-      video2El.addEventListener("loadeddata", checkDimensions);
-      video2El.addEventListener("canplay", checkDimensions);
-
-      // İlk kontrol
-      if (video2El.readyState >= 1) {
-        checkDimensions();
-      }
-
-      return () => {
-        video2El.removeEventListener("loadedmetadata", checkDimensions);
-        video2El.removeEventListener("loadeddata", checkDimensions);
-        video2El.removeEventListener("canplay", checkDimensions);
-      };
-    }
-  }, [video1Url, video2Url]);
 
   // Sync mute state with video elements
   useEffect(() => {

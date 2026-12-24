@@ -357,15 +357,3 @@ export const QUALITY_NAMES: Record<
 export function getPresetsByCategory(category: VideoCategory): VideoPreset[] {
   return VIDEO_PRESETS.filter((p) => p.category === category);
 }
-
-/**
- * Kategori ve kalite seviyesine göre preset bul
- */
-export function getPreset(
-  category: VideoCategory,
-  quality: QualityLevel,
-): VideoPreset | undefined {
-  return VIDEO_PRESETS.find(
-    (p) => p.category === category && p.quality === quality,
-  );
-}

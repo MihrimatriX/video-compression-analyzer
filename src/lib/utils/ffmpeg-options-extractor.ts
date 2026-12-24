@@ -72,23 +72,3 @@ export function extractFFmpegOptions(fullCommand: string): string {
   // Options'ı birleştir ve döndür
   return options.join(" ");
 }
-
-/**
- * FFmpeg komutunu daha okunaklı formata çevirir
- * Örnek: "ffmpeg -i input.mp4 [options] output.mp4"
- */
-export function formatFFmpegCommand(
-  fullCommand: string,
-  inputFile?: string,
-  outputFile?: string,
-): string {
-  const options = extractFFmpegOptions(fullCommand);
-
-  // Eğer input ve output dosyaları verilmişse, onları kullan
-  if (inputFile && outputFile) {
-    return `ffmpeg -i "${inputFile}" ${options} "${outputFile}"`;
-  }
-
-  // Aksi halde, sadece options'ı göster
-  return options || fullCommand;
-}

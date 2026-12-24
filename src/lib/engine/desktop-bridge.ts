@@ -67,7 +67,3 @@ export function getDesktop(): DesktopBridge | null {
   if (typeof window === "undefined") return null;
   return window.vcaDesktop?.isDesktop ? window.vcaDesktop : null;
 }
-
-export function isDesktop(): boolean {
-  return getDesktop() !== null;
-}

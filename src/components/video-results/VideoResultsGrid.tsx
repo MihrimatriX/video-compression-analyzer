@@ -137,51 +137,6 @@ echo ========================================
 pause
 `;
 
-    // Linux/Mac bash script (reserved for export)
-    const bashScriptLinux = `#!/bin/bash
-# Toplu Video Dönüştürme Script'i
-# Oluşturulma: ${new Date().toLocaleString("tr-TR")}
-# Toplam Video: ${selectedVideoData.length}
-
-set -e
-
-INPUT_DIR="\${INPUT_DIR:-./input}"
-OUTPUT_DIR="\${OUTPUT_DIR:-./output}"
-
-mkdir -p "$OUTPUT_DIR"
-
-echo "========================================"
-echo "Toplu Video Dönüştürme Başlatılıyor..."
-echo "========================================"
-echo
-
-${selectedVideoData
-  .map((video, index) => {
-    const inputFile = video.filename;
-    const outputFile =
-      video.filename.replace(/\.[^/.]+$/, "") +
-      (video.recommendation.codec === "h264" ||
-      video.recommendation.codec === "h265"
-        ? ".mp4"
-        : ".webm");
-
-    return `echo "[${index + 1}/${
-      selectedVideoData.length
-    }] İşleniyor: ${inputFile}"
-${video.recommendation.ffmpegCommand
-  .replace(`"${inputFile}"`, `"$INPUT_DIR/${inputFile}"`)
-  .replace(`"${outputFile}"`, `"$OUTPUT_DIR/${outputFile}"`)}
-echo "Tamamlandı: ${outputFile}"
-echo`;
-  })
-  .join("\n\n")}
-
-echo "========================================"
-echo "Tüm videolar başarıyla dönüştürüldü!"
-echo "========================================"
-`;
-    void bashScriptLinux; // Reserved for Linux/Mac script download
-
     // Script'i indir
     const blob = new Blob([batchScript], { type: "text/plain" });
     const url = URL.createObjectURL(blob);

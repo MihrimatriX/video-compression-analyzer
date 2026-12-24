@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Video Compression Analyzer](image.png)
+![Video Compression Analyzer](docs/screenshot.png)
 
 **A powerful, browser-based video compression analysis tool that helps you find optimal compression settings for your videos without uploading them anywhere.**
 
@@ -64,7 +64,7 @@
 ### 🚀 Quick Start
 
 ```bash
-# Install dependencies
+# Install dependencies (Node.js 22.13+ or 24+)
 npm install
 
 # Start development server
@@ -90,7 +90,7 @@ Architecture, security model and packaging: [docs/DESKTOP.md](docs/DESKTOP.md) �
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/video-compression-analyzer.git
+git clone https://github.com/MihrimatriX/video-compression-analyzer.git
 cd video-compression-analyzer
 ```
 
@@ -135,20 +135,19 @@ The tool analyzes and recommends four modern codecs:
 video-compression-analyzer/
 ├── src/
 │   ├── app/              # Next.js pages
-│   ├── components/        # React components
-│   │   ├── navigation/   # Header, theme/language toggles
-│   │   ├── video-analysis/ # Analysis page components
-│   │   ├── video-comparison/ # Side-by-side comparison
-│   │   ├── video-results/ # Result cards and grids
-│   │   └── video-uploader/ # File upload components
-│   └── lib/              # Utilities and core logic
-│       ├── ffmpeg/       # FFmpeg integration
-│       ├── i18n/         # Internationalization
+│   ├── components/       # React components
+│   ├── hooks/            # useEncode, useDesktop, useObjectUrl
+│   └── lib/
+│       ├── engine/       # Conversion engines (WebCodecs, FFmpeg.wasm, native)
+│       ├── ffmpeg/       # FFmpeg.wasm loading and analysis
+│       ├── i18n/         # Translations (TR/EN)
 │       ├── presets/      # Compression presets
-│       ├── store/        # State management
+│       ├── store/        # State management (Zustand)
 │       └── utils/        # Helper functions
-├── public/               # Static assets
-└── image.png            # Project screenshot
+├── electron/             # Desktop app (main process, preload, native FFmpeg)
+├── scripts/              # Copies the FFmpeg.wasm core into public/
+├── docs/                 # Desktop docs, roadmap, screenshot
+└── public/               # Static assets
 ```
 
 ### 🐳 Docker Deployment
@@ -156,17 +155,20 @@ video-compression-analyzer/
 ### Using Docker Compose (Recommended)
 
 ```bash
+# docker-compose.yml joins an external network: create it once
+docker network create proxy-network
+
 # Build and start the container
-docker-compose up -d
+docker compose up -d
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 
 # Stop the container
-docker-compose down
+docker compose down
 ```
 
-The application will be available at `http://localhost:3000`
+The application will be available at `http://localhost:7653`
 
 ### Using Docker directly
 
@@ -181,8 +183,7 @@ docker run -p 3000:3000 video-compression-analyzer
 ### Docker Compose Features
 
 - Automatic restart on failure
-- Health checks
-- Network isolation
+- Joins the external `proxy-network` for use behind a reverse proxy
 - Production-ready configuration
 
 ## 🌐 Static Deployment
@@ -248,7 +249,7 @@ npm run build
 ### 🚀 Hızlı Başlangıç
 
 ```bash
-# Bağımlılıkları yükle
+# Bağımlılıkları yükle (Node.js 22.13+ veya 24+)
 npm install
 
 # Geliştirme sunucusunu başlat
@@ -274,7 +275,7 @@ Mimari, güvenlik ve paketleme: [docs/DESKTOP.md](docs/DESKTOP.md) · Fikirler v
 
 1. Repository'yi klonlayın:
 ```bash
-git clone https://github.com/yourusername/video-compression-analyzer.git
+git clone https://github.com/MihrimatriX/video-compression-analyzer.git
 cd video-compression-analyzer
 ```
 
@@ -320,19 +321,18 @@ video-compression-analyzer/
 ├── src/
 │   ├── app/              # Next.js sayfaları
 │   ├── components/       # React component'leri
-│   │   ├── navigation/  # Header, tema/dil toggle'ları
-│   │   ├── video-analysis/ # Analiz sayfası component'leri
-│   │   ├── video-comparison/ # Yan yana karşılaştırma
-│   │   ├── video-results/ # Sonuç kartları ve grid'ler
-│   │   └── video-uploader/ # Dosya yükleme component'leri
-│   └── lib/              # Yardımcı fonksiyonlar ve core logic
-│       ├── ffmpeg/      # FFmpeg entegrasyonu
-│       ├── i18n/        # Uluslararasılaştırma
-│       ├── presets/     # Sıkıştırma preset'leri
-│       ├── store/       # State yönetimi
-│       └── utils/       # Yardımcı fonksiyonlar
-├── public/              # Statik dosyalar
-└── image.png           # Proje ekran görüntüsü
+│   ├── hooks/            # useEncode, useDesktop, useObjectUrl
+│   └── lib/
+│       ├── engine/       # Dönüştürme motorları (WebCodecs, FFmpeg.wasm, yerel)
+│       ├── ffmpeg/       # FFmpeg.wasm yükleme ve analiz
+│       ├── i18n/         # Çeviriler (TR/EN)
+│       ├── presets/      # Sıkıştırma preset'leri
+│       ├── store/        # State yönetimi (Zustand)
+│       └── utils/        # Yardımcı fonksiyonlar
+├── electron/             # Masaüstü uygulaması (ana süreç, preload, yerel FFmpeg)
+├── scripts/              # FFmpeg.wasm çekirdeğini public/ altına kopyalar
+├── docs/                 # Masaüstü belgesi, yol haritası, ekran görüntüsü
+└── public/               # Statik dosyalar
 ```
 
 ### 🐳 Docker Deployment
@@ -340,17 +340,20 @@ video-compression-analyzer/
 ### Docker Compose Kullanarak (Önerilen)
 
 ```bash
+# docker-compose.yml harici bir ağa bağlanır: bir kez oluşturun
+docker network create proxy-network
+
 # Container'ı build et ve başlat
-docker-compose up -d
+docker compose up -d
 
 # Logları görüntüle
-docker-compose logs -f
+docker compose logs -f
 
 # Container'ı durdur
-docker-compose down
+docker compose down
 ```
 
-Uygulama `http://localhost:3000` adresinde kullanılabilir olacaktır.
+Uygulama `http://localhost:7653` adresinde kullanılabilir olacaktır.
 
 ### Docker ile Doğrudan
 
@@ -365,8 +368,7 @@ docker run -p 3000:3000 video-compression-analyzer
 ### Docker Compose Özellikleri
 
 - Hata durumunda otomatik yeniden başlatma
-- Health check'ler
-- Ağ izolasyonu
+- Ters vekil (reverse proxy) arkasında kullanım için harici `proxy-network` ağına bağlanır
 - Production-ready yapılandırma
 
 ## 🌐 Statik Deployment

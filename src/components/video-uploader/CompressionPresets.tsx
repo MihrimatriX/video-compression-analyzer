@@ -14,17 +14,6 @@ import {
   getPresetsByCategory,
 } from "@/lib/presets/video-presets";
 
-export interface CompressionPreset {
-  id: string;
-  name: string;
-  description: string;
-  codec: "h264" | "h265" | "vp9" | "av1";
-  preset: string;
-  crf?: number;
-  quality?: number;
-  targetResolution?: "original" | "1080p" | "720p" | "480p";
-}
-
 interface CompressionPresetsProps {
   selectedPreset: VideoPreset | null;
   onPresetChange: (preset: VideoPreset | null) => void;
