@@ -43,7 +43,7 @@ function resolveStaticFile(urlPath) {
   const candidates = [rel, `${rel}.html`, path.join(rel, "index.html")];
   for (const candidate of candidates) {
     const full = path.normalize(path.join(OUT_DIR, candidate));
-    if (!full.startsWith(OUT_DIR)) return null; // dizin dışına çıkma girişimi
+    if (!full.startsWith(OUT_DIR + path.sep)) return null; // dizin dışına çıkma girişimi
     if (fs.existsSync(full) && fs.statSync(full).isFile()) return full;
   }
   return null;

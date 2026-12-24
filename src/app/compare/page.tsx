@@ -20,13 +20,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useDropzone } from "react-dropzone";
+import { useObjectUrl } from "@/hooks/use-object-url";
+
 export default function ComparePage() {
   const { videos, comparePair, setComparePair } = useVideoStore();
   const { t } = useTranslation();
-  const [selectedVideo1, setSelectedVideo1] = useState<File | null>(null);
-  const [selectedVideo2, setSelectedVideo2] = useState<File | null>(null);
-  const [selectedVideo1Name, setSelectedVideo1Name] = useState<string>("");
-  const [selectedVideo2Name, setSelectedVideo2Name] = useState<string>("");
+  // Dönüştürme sonucundan "Orijinal ile karşılaştır" ile gelindiyse çiftle başla
+  const [selectedVideo1, setSelectedVideo1] = useState<File | null>(comparePair?.a ?? null);
+  const [selectedVideo2, setSelectedVideo2] = useState<File | null>(comparePair?.b ?? null);
+  const [selectedVideo1Name, setSelectedVideo1Name] = useState(comparePair?.a.name ?? "");
+  const [selectedVideo2Name, setSelectedVideo2Name] = useState(comparePair?.b.name ?? "");
   const [isPlaying, setIsPlaying] = useState(false);
   const [zoom1, setZoom1] = useState(1);
   const [zoom2, setZoom2] = useState(1);
@@ -51,72 +54,13 @@ export default function ComparePage() {
 
   const completedVideos = videos.filter((v) => v.analysis);
 
-  // Dönüştürme sonucundan "Orijinal ile karşılaştır" ile gelindiyse çifti yükle
+  // Çift başlangıç durumuna alındı; sayfaya sonraki girişte tekrar yüklenmesin
   useEffect(() => {
-    if (!comparePair) return;
-    setSelectedVideo1(comparePair.a);
-    setSelectedVideo1Name(comparePair.a.name);
-    setSelectedVideo2(comparePair.b);
-    setSelectedVideo2Name(comparePair.b.name);
-    setComparePair(null);
+    if (comparePair) setComparePair(null);
   }, [comparePair, setComparePair]);
 
-  // Video URL state
-  const [video1Url, setVideo1Url] = useState<string | null>(null);
-  const [video2Url, setVideo2Url] = useState<string | null>(null);
-
-  // Create and cleanup video URLs
-  // Blob URL'ler tarayıcı tarafından oluşturulan geçici URL'lerdir (blob:http://localhost:3000/...)
-  // Bu normal bir durumdur ve güvenlik için gereklidir
-  useEffect(() => {
-    if (!selectedVideo1) {
-      if (video1Url) {
-        URL.revokeObjectURL(video1Url);
-        queueMicrotask(() => setVideo1Url(null));
-      }
-      return;
-    }
-
-    const newUrl = URL.createObjectURL(selectedVideo1);
-
-    // Eski URL'yi temizle
-    if (video1Url) {
-      URL.revokeObjectURL(video1Url);
-    }
-
-    setVideo1Url(newUrl);
-
-    return () => {
-      URL.revokeObjectURL(newUrl);
-    };
-    // video1Url intentionally omitted to avoid revoke/set loop
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVideo1]);
-
-  useEffect(() => {
-    if (!selectedVideo2) {
-      if (video2Url) {
-        URL.revokeObjectURL(video2Url);
-        queueMicrotask(() => setVideo2Url(null));
-      }
-      return;
-    }
-
-    const newUrl = URL.createObjectURL(selectedVideo2);
-
-    // Eski URL'yi temizle
-    if (video2Url) {
-      URL.revokeObjectURL(video2Url);
-    }
-
-    setVideo2Url(newUrl);
-
-    return () => {
-      URL.revokeObjectURL(newUrl);
-    };
-    // video2Url intentionally omitted to avoid revoke/set loop
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVideo2]);
+  const video1Url = useObjectUrl(selectedVideo1);
+  const video2Url = useObjectUrl(selectedVideo2);
 
   // File drop handlers with format validation
   const onDrop1 = useCallback((acceptedFiles: File[]) => {

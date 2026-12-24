@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Play, Pause, Volume2, VolumeX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useObjectUrl } from "@/hooks/use-object-url";
 import { useTranslation } from "@/lib/i18n/use-translation";
 import type { VideoFile } from "@/lib/types/video";
 
@@ -29,17 +30,8 @@ export function VideoComparison({
   const [duration, setDuration] = useState(0);
   const [isSynced, setIsSynced] = useState(true);
 
-  // Video URL'leri oluştur
-  const video1Url = video1 ? URL.createObjectURL(video1.file) : null;
-  const video2Url = video2 ? URL.createObjectURL(video2.file) : null;
-
-  // Cleanup URL'leri
-  useEffect(() => {
-    return () => {
-      if (video1Url) URL.revokeObjectURL(video1Url);
-      if (video2Url) URL.revokeObjectURL(video2Url);
-    };
-  }, [video1Url, video2Url]);
+  const video1Url = useObjectUrl(video1?.file);
+  const video2Url = useObjectUrl(video2?.file);
 
   // Video metadata yüklendiğinde
   useEffect(() => {
