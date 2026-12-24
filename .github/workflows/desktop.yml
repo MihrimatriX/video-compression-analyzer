@@ -21,20 +21,24 @@ jobs:
             script: desktop:dist:linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       # ffmpeg-static / ffprobe-static, üzerinde çalıştıkları platformun ikili dosyasını indirir
       - run: npm ci
-      - run: npm run ${{ matrix.script }} -- --publish never
+      - shell: bash
+        # Sertifika yoksa CSC_LINK boş metin olur ve electron-builder onu dosya yolu sanıp durur
+        run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          npm run ${{ matrix.script }} -- --publish never
         env:
           # macOS imzalama/notarization için bu gizli değişkenleri ekleyin (isteğe bağlı)
           CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.MAC_CERT_P12_BASE64 != '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: |

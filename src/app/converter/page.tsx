@@ -30,6 +30,7 @@ import { Choice, Field, Segmented, Toggle } from "@/components/converter/fields"
 import { ConversionStatus } from "@/components/conversion/ConversionStatus";
 import { useEncode } from "@/hooks/use-encode";
 import { useDesktop } from "@/hooks/use-desktop";
+import { useObjectUrl } from "@/hooks/use-object-url";
 import { useTranslation } from "@/lib/i18n/use-translation";
 import { useVideoStore } from "@/lib/store/video-store";
 import { useSettingsStore } from "@/lib/store/settings-store";
@@ -53,6 +54,13 @@ import { formatBitrate, formatDuration, formatFileSize } from "@/lib/utils/video
 import { shortSideScale } from "@/lib/utils/recommendation-options";
 
 type RateMode = "target-size" | "crf" | "bitrate";
+
+/** Analiz sonucu, ait olduğu dosyayla birlikte */
+interface ProbeState {
+  file: File;
+  probe: ProbeResult | null;
+  error: string | null;
+}
 
 const SIZE_PRESETS: { label: string; mb: number }[] = [
   { label: "Discord 10 MB", mb: 10 },
@@ -98,11 +106,15 @@ export default function ConverterPage() {
   const { converterFile, setConverterFile } = useVideoStore();
   const settingsEngine = useSettingsStore((s) => s.engine);
 
-  const [file, setFile] = useState<File | null>(null);
-  const [probe, setProbe] = useState<ProbeResult | null>(null);
-  const [probeError, setProbeError] = useState<string | null>(null);
-  const [probing, setProbing] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Analiz sayfasından "Özelleştir" ile gelindiyse o dosyayla başla
+  const [file, setFile] = useState<File | null>(converterFile);
+  const [probeState, setProbeState] = useState<ProbeState | null>(null);
+  // Sonuç başka bir dosyaya aitse yok say: yeni dosya hâlâ analiz ediliyor demektir
+  const currentProbe = probeState?.file === file ? probeState : null;
+  const probe = currentProbe?.probe ?? null;
+  const probeError = currentProbe?.error ?? null;
+  const probing = file !== null && currentProbe === null;
+  const previewUrl = useObjectUrl(file);
   const [routes, setRoutes] = useState<Record<TargetVideoCodec, CodecRoute> | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [copied, setCopied] = useState(false);
@@ -147,35 +159,23 @@ export default function ConverterPage() {
     getCodecRoutes().then(setRoutes).catch(() => setRoutes(null));
   }, []);
 
-  // Analiz sayfasından gelen dosya
+  // Dosya başlangıç durumuna alındı; sayfaya sonraki girişte tekrar yüklenmesin
   useEffect(() => {
-    if (converterFile) {
-      setFile(converterFile);
-      setConverterFile(null);
-    }
+    if (converterFile) setConverterFile(null);
   }, [converterFile, setConverterFile]);
 
-  // Dosya değişince önizleme + gerçek analiz
+  // Dosya değişince gerçek analiz
   useEffect(() => {
-    if (!file) {
-      setProbe(null);
-      setPreviewUrl(null);
-      return;
-    }
+    if (!file) return;
     encode.reset();
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    setProbe(null);
-    setProbeError(null);
-    setProbing(true);
     let alive = true;
     probeFile(file)
-      .then((p) => alive && setProbe(p))
-      .catch((e) => alive && setProbeError(e instanceof Error ? e.message : String(e)))
-      .finally(() => alive && setProbing(false));
+      .then((result) => alive && setProbeState({ file, probe: result, error: null }))
+      .catch(
+        (e) => alive && setProbeState({ file, probe: null, error: e instanceof Error ? e.message : String(e) }),
+      );
     return () => {
       alive = false;
-      URL.revokeObjectURL(url);
     };
     // encode.reset stabil
     // eslint-disable-next-line react-hooks/exhaustive-deps

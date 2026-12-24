@@ -1,9 +1,18 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+// FFmpeg.wasm CDN yedeği, kurulu @ffmpeg/core ile aynı sürümü kullanmalı
+const { version: ffmpegCoreVersion } = JSON.parse(
+  readFileSync("node_modules/@ffmpeg/core/package.json", "utf8"),
+) as { version: string };
 
 const nextConfig: NextConfig = {
   output: "export",
   // GitHub Pages proje sayfası alt dizinde sunulur (/repo-adi); Electron/Docker için boş kalır.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+  env: {
+    NEXT_PUBLIC_FFMPEG_CORE_VERSION: ffmpegCoreVersion,
+  },
   images: {
     unoptimized: true,
   },

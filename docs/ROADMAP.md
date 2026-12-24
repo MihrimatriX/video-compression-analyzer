@@ -49,7 +49,5 @@
 
 * `compression-calculator.ts` tahminleri kaba; gerçek deneme kodlaması (madde 1) ile değiştirilmeli.
 * Analiz sayfasındaki bazı başlıklar ("Video Analiz & Sıkıştırma", istatistik kartları) çevrilmemiş sabit Türkçe metin.
-* `components/ui/select.tsx` özel Select'i seçili etiketi değil değeri gösteriyor ve dışarı
-  tıklamada kapanmıyor; Radix Select ile değiştirilmeli (dönüştürücü artık yerel `<select>` kullanıyor).
-* Karşılaştırma sayfası (`compare/page.tsx`, 1300+ satır) iki video için kopyalanmış mantık içeriyor;
+* Karşılaştırma sayfası (`compare/page.tsx`, 1100+ satır) iki video için kopyalanmış mantık içeriyor;
   `useVideoPane()` gibi bir hook'a bölünmeli.

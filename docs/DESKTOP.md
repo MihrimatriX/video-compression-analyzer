@@ -71,7 +71,7 @@ GPU kodlayıcıları sadece listelenmesine bakılarak değil, 3 karelik deneme k
 ## Geliştirme
 
 ```bash
-npm install            # Electron + ffmpeg-static + ffprobe-static indirilir
+npm install            # ffmpeg-static + ffprobe-static indirilir (Electron ilk çalıştırmada iner)
 npm run desktop:dev    # Next dev sunucusu (3210) + Electron, sıcak yenileme ile
 npm run desktop:start  # Üretim derlemesi + Electron (out/ klasöründen)
 ```

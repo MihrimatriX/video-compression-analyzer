@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Copy, Check, Info, Loader2, Clock, Play, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +44,6 @@ export function VideoCard({
   const { t } = useTranslation();
   const [copiedCommand, setCopiedCommand] = useState(false);
   const [copiedSettings, setCopiedSettings] = useState(false);
-  const [selectedCodecIndex, setSelectedCodecIndex] = useState(0);
   const encode = useEncode();
   const isConverting = encode.status === "running";
 
@@ -81,30 +80,19 @@ export function VideoCard({
         })
       : -1;
 
-  // Preset değiştiğinde index'i güncelle (sadece preset değiştiğinde, kullanıcı seçimi yapmadığında)
-  const [userSelectedCodec, setUserSelectedCodec] = useState(false);
-
-  useEffect(() => {
-    // Eğer kullanıcı manuel seçim yaptıysa, preset değişse bile müdahale etme
-    if (userSelectedCodec) return;
-
-    if (presetMatchedIndex >= 0) {
-      setSelectedCodecIndex(presetMatchedIndex);
-    } else if (
-      recommendations.length > 0 &&
-      selectedCodecIndex >= recommendations.length
-    ) {
-      // Index geçersizse sıfırla
-      setSelectedCodecIndex(0);
-    }
-    // selectedCodecIndex, userSelectedCodec intentionally omitted
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [presetMatchedIndex, recommendations.length]);
-
-  // Preset değiştiğinde kullanıcı seçimini sıfırla
-  useEffect(() => {
-    setUserSelectedCodec(false);
-  }, [selectedPreset]);
+  // Kullanıcının seçimi, yapıldığı preset'e bağlıdır: preset değişince geçersiz olur ve
+  // yeniden preset'e uyan öneri (yoksa ilk öneri) gösterilir
+  const [userChoice, setUserChoice] = useState<{
+    preset: typeof selectedPreset;
+    index: number;
+  } | null>(null);
+  const userChoiceValid =
+    userChoice !== null &&
+    userChoice.preset === selectedPreset &&
+    userChoice.index < recommendations.length;
+  const selectedCodecIndex = userChoiceValid
+    ? userChoice.index
+    : Math.max(presetMatchedIndex, 0);
 
   if (!video.analysis) {
     return (
@@ -606,8 +594,7 @@ export function VideoCard({
                     <button
                       key={index}
                       onClick={() => {
-                        setSelectedCodecIndex(index);
-                        setUserSelectedCodec(true);
+                        setUserChoice({ preset: selectedPreset, index });
                       }}
                       className={`rounded-md border px-1.5 py-0.5 text-[10px] transition-all cursor-pointer ${
                         selectedCodecIndex === index

@@ -4,7 +4,7 @@ import { toBlobURL } from "@ffmpeg/util";
 let ffmpegInstance: FFmpeg | null = null;
 let loadPromise: Promise<FFmpeg> | null = null;
 
-const CDN_BASE = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd";
+const CDN_BASE = `https://unpkg.com/@ffmpeg/core@${process.env.NEXT_PUBLIC_FFMPEG_CORE_VERSION}/dist/umd`;
 
 async function loadCore(ffmpeg: FFmpeg) {
   // Önce uygulamayla birlikte gelen (self-hosted) çekirdeği dene: çevrimdışı çalışır.

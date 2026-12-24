@@ -35,11 +35,9 @@ import {
 } from "./webcodecs-engine";
 
 export * from "./types";
-export { getDesktop, isDesktop } from "./desktop-bridge";
 export { getNativeCapabilities } from "./native-engine";
-export { isWebCodecsAvailable } from "./webcodecs-engine";
 export { buildFFmpegArgs, formatCommand } from "./ffmpeg-args";
-export { bitrateForTargetSize, outputFileName, resolveContainer } from "./shared";
+export { bitrateForTargetSize, outputFileName } from "./shared";
 
 // ---------------------------------------------------------------------------
 // Analiz
@@ -411,12 +409,6 @@ export function downloadResult(result: EncodeResult) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-export async function revealResult(result: EncodeResult) {
-  const desktop = getDesktop();
-  if (desktop && result.outputPath) await desktop.showInFolder(result.outputPath);
-  else downloadResult(result);
 }
 
 export const ENGINE_LABELS: Record<EngineId, string> = {
